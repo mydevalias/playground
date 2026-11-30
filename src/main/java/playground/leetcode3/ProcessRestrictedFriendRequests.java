@@ -1,7 +1,6 @@
 package playground.leetcode3;
 
 public class ProcessRestrictedFriendRequests {
-
     public boolean[] friendRequests(int n, int[][] restrictions, int[][] requests) {
         boolean[] ans = new boolean[requests.length];
         UnionFind ud = new UnionFind(n);
@@ -11,9 +10,10 @@ public class ProcessRestrictedFriendRequests {
 
             int p1 = ud.findParent(x);
             int p2 = ud.findParent(y);
-            boolean check = canBeFriends(p1, p2, restrictions);
+            boolean check = canBeFriends(p1, p2, restrictions, ud);
             if (check) {
-                ans[i] = ud.merge(p1, p2);
+                ud.merge(p1, p2);
+                ans[i] = true;
             } else {
                 ans[i] = false;
             }
@@ -23,12 +23,14 @@ public class ProcessRestrictedFriendRequests {
         return ans;
     }
 
-    private boolean canBeFriends(int p1, int p2, int[][] restrictions) {
+    private boolean canBeFriends(int p1, int p2, int[][] restrictions, UnionFind ud) {
         for (int res[] : restrictions) {
-            if (res[0] == p1 && res[1] == p2) {
+            int r1 = ud.findParent(res[0]);
+            int r2 = ud.findParent(res[1]);
+            if (r1 == p1 && r2 == p2) {
                 return false;
             }
-            if (res[0] == p2 && res[1] == p1) {
+            if (r1 == p2 && r2 == p1) {
                 return false;
             }
         }
@@ -52,14 +54,13 @@ public class ProcessRestrictedFriendRequests {
             return findParent(parents[x]);
         }
 
-        boolean merge(int x, int y) {
+        void merge(int x, int y) {
             int p1 = findParent(x);
             int p2 = findParent(y);
-            if (x == y) {
-                return false;
+            if (p1 == p2) {
+                return;
             }
             parents[p1] = p2;
-            return true;
         }
     }
 }
